@@ -1,4 +1,4 @@
-1.
+<<<<<<<<<<<<<>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 # ---- Cai goi neu chua co (chi cai lan dau) ----
 if (!requireNamespace("httr2", quietly = TRUE)) install.packages("httr2")
 if (!requireNamespace("rstudioapi", quietly = TRUE)) install.packages("rstudioapi")
@@ -32,7 +32,11 @@ hoi_ai <- function(cau_hoi = "Giải thích file này làm gì và chỉ ra lỗ
   cat(resp_body_json(resp)$choices[[1]]$message$content)
 }
 
-2.
+
+
+
+<<<<<<<<<<<<<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
 GHI CHU CACH DOC FILE NAY
 File da bo dau tieng Viet va ky tu dac biet de doc trong R khong loi.
 [KHOI CODE R: ten] ... [HET KHOI CODE] nghia la mot khoi code R trong file Rmd (viet bang ba dau backtick, chu r va ten khoi trong ngoac nhon).
