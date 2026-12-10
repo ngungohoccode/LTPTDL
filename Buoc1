@@ -1,0 +1,32 @@
+# ---- Cai goi neu chua co (chi cai lan dau) ----
+if (!requireNamespace("httr2", quietly = TRUE)) install.packages("httr2")
+if (!requireNamespace("rstudioapi", quietly = TRUE)) install.packages("rstudioapi")
+
+# ---- Nap thu vien ----
+library(httr2)
+library(rstudioapi)
+
+# ---- Khoa API ----
+api_key <- "/nZbQHpg1XkE/LvtLgYPcg="
+
+# ---- Ham hoi AI ve file dang mo ----
+hoi_ai <- function(cau_hoi = "Giải thích file này làm gì và chỉ ra lỗi nếu có.") {
+  doc <- getSourceEditorContext()
+  noi_dung <- paste(doc$contents, collapse = "\n")
+  ten_file <- if (nzchar(doc$path)) basename(doc$path) else "(file chưa lưu)"
+
+  resp <- request("https://api-cdn.deploy.com/api/v1/chat/completions") |>
+    req_auth_bearer_token(api_key) |>
+    req_body_json(list(
+      model = "deepseek-ai/deepseek-v4.1-flash-1017",
+      messages = list(
+        list(role = "system", content = "Bạn là trợ lý lập trình R. Trả lời bằng tiếng Việt, ngắn gọn."),
+        list(role = "user", content = paste0(
+          cau_hoi, "\n\nFile: ", ten_file, "\n\n```\n", noi_dung, "\n```"))
+      )
+    )) |>
+    req_timeout(120) |>
+    req_perform()
+
+  cat(resp_body_json(resp)$choices[[1]]$message$content)
+}
