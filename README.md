@@ -264,5 +264,3 @@ Ghi chu theo dang:
 2. Truoc code, mot hai dong noi da hieu de the nao va gia dinh gi (ten cot, ten nhom).
 3. Sau code, chi noi nhung cho nguoi dung can kiem tra khi chay. Khong tu dien so khi chua co output that.
 4. Dung ham ngoai danh sach thi neu ten ham va cach lam khac bang ham da hoc.
-
-   
