@@ -1,0 +1,155 @@
+---
+title: 'Bài thực hành RMarkdown'
+author: 'Phạm Thị Thu Nga'
+date: '2026-12-10'
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(psych)
+library(quantmod)
+```
+
+## Câu 1
+
+File R Markdown đặt tên `PhamThiThuNga.Rmd`, xuất ra Word bằng `output: word_document`. Toàn bộ số liệu trong bài được lấy tự động bằng inline code, không nhập tay.
+
+## Câu 2
+
+```{r cau2}
+# doc du lieu, xem cau truc
+data_2 <- read.table('B2.txt', header = TRUE)
+str(data_2)
+
+# loc lay tinh 11 hoac tinh 01, va M3 < 8
+data_loc <- data_2[(data_2$tinh == '11' | data_2$tinh == '01') & data_2$M3 < 8, ]
+nrow(data_loc)
+
+# lay ngau nhien 8 ban ghi
+table(data_loc$tinh)
+set.seed(111)
+ket_qua_ngau_nhien <- data_loc[sample(nrow(data_loc), 8), ]
+ket_qua_ngau_nhien
+```
+
+Co `r nrow(data_loc)` doi tuong thoa man, bang tren la 8 doi tuong lay ngau nhien.
+
+## Câu 3
+
+```{r cau3}
+# lay du lieu CSCO tu yahoo trong thang 6/2024
+getSymbols('CSCO', src = 'yahoo', from = '2024-06-01', to = '2024-07-01')
+
+# xem vai dong dau, cuoi de chac dung thang 6
+head(CSCO)
+tail(CSCO)
+
+# ve do thi gia bang chartSeries, nen trang
+chartSeries(CSCO,
+            name = 'Bieu do co phieu CSCO - thang 6/2024',
+            theme = chartTheme('white'))
+```
+
+Do thi tren la gia co phieu CSCO trong `r nrow(CSCO)` phien giao dich thang 6/2024.
+
+## Câu 4
+
+```{r cau4}
+# doc du lieu
+data_4 <- read.table('B4.txt', header = TRUE)
+str(data_4)
+
+# dem so dai ly moi nhom
+so_luong_nhom <- table(data_4$Group)
+so_luong_nhom
+
+# tach so tien cua tung nhom roi thong ke mo ta
+tien_nhom_1 <- data_4$Data[data_4$Group == 'Nhom1']
+tien_nhom_2 <- data_4$Data[data_4$Group == 'Nhom2']
+summary(tien_nhom_1); sd(tien_nhom_1); IQR(tien_nhom_1)
+summary(tien_nhom_2); sd(tien_nhom_2); IQR(tien_nhom_2)
+describeBy(data_4$Data, data_4$Group)
+
+# ve boxplot co mau, ten nhom, nhan truc, tieu de
+boxplot(Data ~ Group, data = data_4,
+        col = c('lightblue', 'wheat'),
+        names = c('Nhom 1', 'Nhom 2'),
+        xlab = 'Nhom dai ly',
+        ylab = 'So tien ban hang',
+        main = 'Boxplot so tien ban hang theo nhom dai ly')
+```
+
+Nhóm 1 có `r length(tien_nhom_1)` đại lý, nhóm 2 có `r length(tien_nhom_2)` đại lý.
+
+Nhóm 1: trung vị `r median(tien_nhom_1)`, trung bình `r round(mean(tien_nhom_1), 2)`, IQR `r IQR(tien_nhom_1)`, `r ifelse(mean(tien_nhom_1) < median(tien_nhom_1), 'hơi lệch trái', 'hơi lệch phải')`.
+
+Nhóm 2: trung vị `r median(tien_nhom_2)`, trung bình `r round(mean(tien_nhom_2), 2)`, IQR `r IQR(tien_nhom_2)`, `r ifelse(mean(tien_nhom_2) < median(tien_nhom_2), 'hơi lệch trái', 'hơi lệch phải')`.
+
+So sánh: `r ifelse(median(tien_nhom_1) > median(tien_nhom_2), 'nhóm 1', 'nhóm 2')` bán nhiều hơn (trung vị chênh `r abs(median(tien_nhom_1) - median(tien_nhom_2))`), `r ifelse(IQR(tien_nhom_1) < IQR(tien_nhom_2), 'nhóm 1', 'nhóm 2')` bán đều hơn (IQR `r IQR(tien_nhom_1)` so với `r IQR(tien_nhom_2)`).
+
+## Câu 5
+
+```{r cau5}
+# doc du lieu, doi ten cot 1 thanh y cho de viet
+data_5 <- read.table('B5.txt', header = TRUE)
+str(data_5)
+names(data_5)[1] <- 'y'
+
+# xem quan he giua cac bien
+pairs(data_5)
+
+# mo hinh day du: y theo tat ca cac cot con lai
+hq_day_du <- lm(y ~ ., data = data_5)
+summary(hq_day_du)
+
+# tim mo hinh toi uu bang step, AIC cang nho cang tot
+hq_toi_uu <- step(hq_day_du, direction = 'both')
+summary(hq_toi_uu)
+
+# lay he so de viet ham hoi quy
+he_so <- round(coef(hq_toi_uu), 4)
+he_so
+
+# cac bien co p-value nho hon 0.05
+bien_y_nghia <- names(he_so)[-1][summary(hq_toi_uu)$coefficients[-1, 4] < 0.05]
+bien_y_nghia
+```
+
+Hàm hồi quy tối ưu: y = `r paste(he_so, c('', paste0('*', names(he_so)[-1])), sep = '', collapse = ' + ')`.
+
+Mô hình đầy đủ có AIC `r round(AIC(hq_day_du), 2)`, mô hình tối ưu có AIC `r round(AIC(hq_toi_uu), 2)` (nhỏ hơn là tốt hơn). Mô hình tối ưu theo step giữ lại các biến `r paste(names(he_so)[-1], collapse = ', ')`, R2 hiệu chỉnh `r round(summary(hq_toi_uu)$adj.r.squared, 4)`. Các biến có ý nghĩa thống kê ở mức 5%: `r ifelse(length(bien_y_nghia) > 0, paste(bien_y_nghia, collapse = ', '), 'không có biến nào')`.
+
+## Câu 6
+
+```{r cau6}
+# doc du lieu
+data_6 <- read.table('B6.txt', header = TRUE)
+str(data_6)
+
+# mo hinh logistic: Thangnay theo Tienmua va Thangqua
+mh_logistic <- glm(Thangnay ~ Tienmua + Thangqua, data = data_6, family = binomial)
+summary(mh_logistic)
+he_so_logistic <- coef(mh_logistic)
+he_so_logistic
+
+# du bao khach mua 35000, thang qua khong mua
+khach_du_bao <- data.frame(Tienmua = 35000, Thangqua = 0)
+xac_suat_mua <- predict(mh_logistic, khach_du_bao, type = 'response')
+xac_suat_phan_tram <- round(xac_suat_mua * 100, 2)
+ket_luan <- ifelse(xac_suat_mua >= 0.5, 'có mua', 'không mua')
+
+# so sanh 2 khach cung mua 50000: khach 1 co mua thang qua, khach 2 khong
+xac_suat_khach_1 <- predict(mh_logistic, data.frame(Tienmua = 50000, Thangqua = 1), type = 'response')
+xac_suat_khach_2 <- predict(mh_logistic, data.frame(Tienmua = 50000, Thangqua = 0), type = 'response')
+odds_khach_1 <- xac_suat_khach_1 / (1 - xac_suat_khach_1)
+odds_khach_2 <- xac_suat_khach_2 / (1 - xac_suat_khach_2)
+ti_so_odds <- round(odds_khach_1 / odds_khach_2, 2)
+ti_so_odds
+```
+
+Hàm P = 1 / (1 + exp(-(`r round(he_so_logistic[1], 5)` + `r round(he_so_logistic[2], 7)`Tienmua + `r round(he_so_logistic[3], 5)`Thangqua))).
+
+Khách mua 35000, tháng qua không mua: xác suất `r xac_suat_phan_tram`%, dự báo `r ket_luan`.
+
+Cùng mua 50000: khách 1 xác suất `r round(xac_suat_khach_1 * 100, 2)`%, khách 2 `r round(xac_suat_khach_2 * 100, 2)`%, odds khách 1 gấp `r ti_so_odds` lần khách 2.
